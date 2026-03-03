@@ -86,12 +86,16 @@ export default function LeaveForm({ onSuccess }: LeaveFormProps) {
           onChange={handleInputChange}
         />
 
-        {/* Leave Type Dropdown */}
+        {/* Leave Type */}
         <div className="flex flex-col">
-          <label className="text-xs font-medium mb-1 text-gray-600">
+          <label
+            htmlFor="leaveType"
+            className="text-xs font-medium mb-1 text-gray-600"
+          >
             Leave Type
           </label>
           <select
+            id="leaveType"
             name="leaveType"
             value={form.leaveType}
             onChange={handleSelectChange}
@@ -170,10 +174,14 @@ function InputField({
 }) {
   return (
     <div className="flex flex-col">
-      <label className="text-xs font-medium mb-1 text-gray-600">
+      <label
+        htmlFor={name}
+        className="text-xs font-medium mb-1 text-gray-600"
+      >
         {label}
       </label>
       <input
+        id={name}
         type={type}
         name={name}
         value={value}

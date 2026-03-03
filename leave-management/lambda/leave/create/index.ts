@@ -12,10 +12,12 @@ const TABLE_NAME = process.env.TABLE_NAME!;
 
 export const handler: APIGatewayProxyHandler = async (event) => {
   try {
+    // 1️⃣ Ensure body exists
     if (!event.body) {
       return buildResponse(400, { message: "Request body required" });
     }
 
+    // 2️⃣ Parse & validate request body
     const parsedBody = createLeaveSchema.safeParse(JSON.parse(event.body));
 
     if (!parsedBody.success) {
@@ -28,13 +30,14 @@ export const handler: APIGatewayProxyHandler = async (event) => {
     const { employeeId, leaveType, startDate, endDate } =
       parsedBody.data;
 
-    // Date validation
+    // 3️⃣ Date validation
     if (new Date(startDate) >= new Date(endDate)) {
       return buildResponse(400, {
         message: "startDate must be earlier than endDate",
       });
     }
 
+    // 4️⃣ Generate IDs & timestamps
     const leaveId = randomUUID();
     const createdAt = new Date().toISOString();
 
@@ -51,10 +54,12 @@ export const handler: APIGatewayProxyHandler = async (event) => {
       updatedAt: createdAt,
     };
 
+    // 5️⃣ Insert with duplicate protection
     await ddb.send(
       new PutCommand({
         TableName: TABLE_NAME,
         Item: item,
+        ConditionExpression: "attribute_not_exists(PK)",
       })
     );
 
@@ -62,7 +67,14 @@ export const handler: APIGatewayProxyHandler = async (event) => {
       message: "Leave request created",
       data: item,
     });
-  } catch (error) {
+  } catch (error: any) {
+    // 6️⃣ Handle duplicate error properly
+    if (error?.name === "ConditionalCheckFailedException") {
+      return buildResponse(409, {
+        message: "Leave with this ID already exists",
+      });
+    }
+
     console.error("Create Leave Error:", error);
     return buildResponse(500, { message: "Internal server error" });
   }
