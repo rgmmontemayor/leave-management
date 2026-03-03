@@ -6,11 +6,13 @@ import Providers from "@/app/providers";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
+  display: "swap",
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -24,9 +26,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="light">
-      <body className="bg-gray-100 text-gray-900"
-      >
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} light`}
+      suppressHydrationWarning
+    >
+      <body className="min-h-screen bg-gray-100 text-gray-900 antialiased">
         <Providers>{children}</Providers>
       </body>
     </html>
